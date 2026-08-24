@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HRIS Import Preview</title>
+</head>
+<body>
+    <h1>HRIS Import Preview</h1>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="file" name="csv_file" accept=".csv" required>
+        <button type="submit">Upload</button>
+    </form>
+
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+
+    {% if result %}
+        <h2>Summary</h2>
+        <p>Total source rows: {{ result.total_rows }}</p>
+        <p>Accepted employees: {{ result.accepted_employees|length }}</p>
+
+        <h3>Errors</h3>
+        <ul>
+            {% for row_num, msg in result.errors %}
+                <li>Row {{ row_num }}: {{ msg }}</li>
+            {% endfor %}
+        </ul>
+
+        <h3>Root employees (no manager)</h3>
+        <ul>
+            {% for e in result.roots %}
+                <li>{{ e.employee_name }} ({{ e.employee_id }})</li>
+            {% endfor %}
+        </ul>
+
+        <h3>Managers and direct-report counts</h3>
+        <ul>
+            {% for emp_id, count in result.report_counts.items %}
+                <li>{{ emp_id }}: {{ count }} direct report{{ count|pluralize }}</li>
+            {% endfor %}
+        </ul>
+
+        <h3>Employees in a reporting cycle</h3>
+        <ul>
+            {% for emp_id in result.cyclic_ids %}
+                <li>{{ emp_id }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+</body>
+</html>
