@@ -6,12 +6,7 @@ REQUIRED_HEADERS = {'employee_id', 'employee_name', 'email', 'manager_id', 'mana
 
 
 def parse_csv(uploaded_file):
-    """
-    Reads the uploaded file and returns a list of (row_number, row_dict).
-    Row numbering: header is row 1, so first data row is row 2.
-    utf-8-sig handles a BOM if present, and does nothing if absent.
-    Raises ValueError if required headers are missing (malformed file).
-    """
+
     raw_bytes = uploaded_file.read()
     text = raw_bytes.decode('utf-8-sig')
     reader = csv.DictReader(io.StringIO(text))
@@ -28,13 +23,13 @@ def parse_csv(uploaded_file):
 
 
 def clean_value(row_dict, key):
-    """Get a value from the row, trimmed of whitespace. Never returns None."""
+   
     value = row_dict.get(key) or ''
     return value.strip()
 
 
 def normalize_row(row_number, row_dict):
-    """Turn a raw CSV row into a clean dictionary with normalized values."""
+    
     return {
         'row_number': row_number,
         'employee_id': clean_value(row_dict, 'employee_id'),
@@ -47,12 +42,7 @@ def normalize_row(row_number, row_dict):
 
 
 def validate_identities(rows):
-    """
-    rows: list of (row_number, raw_row_dict) from parse_csv.
-    Returns (valid_employees, errors).
-    valid_employees: list of normalized employee dicts.
-    errors: list of (row_number, message) tuples.
-    """
+    
     employees = [normalize_row(rn, r) for rn, r in rows]
 
     id_counts = {}
@@ -81,12 +71,7 @@ def validate_identities(rows):
     return valid, errors
 
 def resolve_managers(valid_employees):
-    """
-    Mutates each employee dict in place, adding:
-      - 'resolved_manager_id': the employee_id of their manager, or None
-      - 'manager_error': an error message, or None
-    Returns a list of (row_number, error_message) for any manager errors.
-    """
+   
     by_id = {e['employee_id']: e for e in valid_employees}
     by_email = {e['email']: e for e in valid_employees}
 
@@ -138,11 +123,7 @@ def compute_roots_and_counts(valid_employees):
 
 
 def find_cycles(valid_employees):
-    """
-    Returns a set of employee_ids that are members of a reporting cycle.
-    Walks each employee's manager chain, using a status cache so no
-    chain is walked more than once overall.
-    """
+    
     by_id = {e['employee_id']: e for e in valid_employees}
     status = {}  # employee_id -> 'not_cyclic' or 'cyclic'
     cyclic_ids = set()
